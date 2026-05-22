@@ -1,0 +1,86 @@
+# kube-drift 示例配置文件
+# 复制此文件为 config.yaml 并根据实际环境修改
+
+# 集群配置
+clusters:
+  # AWS EKS 集群示例
+  - name: production-aws
+    provider: aws
+    region: us-east-1
+    kubeconfig:
+      path: ~/.kube/config-aws
+      context: arn:aws:eks:us-east-1:123456789012:cluster/production
+    namespaces:
+      - default
+      - production
+      - monitoring
+    resources:
+      - ConfigMap
+      - Secret
+      - Deployment
+    excluded_resources:
+      - ConfigMap/kube-system/kube-root-ca.crt
+
+  # GCP GKE 集群示例
+  - name: production-gcp
+    provider: gcp
+    region: us-central1
+    credentials:
+      env_vars:
+        GCP_PROJECT_ID: my-gcp-project
+        GOOGLE_APPLICATION_CREDENTIALS: /path/to/service-account.json
+    namespaces:
+      - default
+      - production
+
+  # Azure AKS 集群示例
+  - name: production-azure
+    provider: azure
+    region: eastus
+    credentials:
+      env_vars:
+        AZURE_SUBSCRIPTION_ID: 00000000-0000-0000-0000-000000000000
+        AZURE_RESOURCE_GROUP: my-resource-group
+        AZURE_TENANT_ID: 00000000-0000-0000-0000-000000000000
+        AZURE_CLIENT_ID: 00000000-0000-0000-0000-000000000000
+        AZURE_CLIENT_SECRET: your-client-secret
+
+  # 本地/私有集群示例
+  - name: on-prem-dev
+    provider: on-prem
+    kubeconfig:
+      path: ~/.kube/config
+      context: dev-cluster
+
+# Git 仓库配置（期望状态存储位置）
+git:
+  url: https://github.com/your-org/k8s-configs.git
+  branch: main
+  path: k8s/manifests
+  # 可选：本地缓存路径
+  # local_path: /var/cache/kube-drift/repos
+  credentials:
+    # 使用 Personal Access Token
+    token: ghp_your_github_personal_access_token
+    # 或使用 SSH
+    # ssh_key: ~/.ssh/id_rsa
+
+# 自愈配置
+remediation:
+  # 是否自动应用修复
+  auto_apply: false
+  # 默认修复策略: replace, merge, annotate
+  strategy: merge
+  # 试运行模式（不实际修改）
+  dry_run: true
+  # 通知配置
+  notify:
+    slack_webhook: https://hooks.slack.com/services/XXX/YYY/ZZZ
+    emails:
+      - devops@example.com
+      - sre@example.com
+
+# 日志配置
+logging:
+  level: info
+  # file: /var/log/kube-drift.log
